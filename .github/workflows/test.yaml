@@ -22,7 +22,12 @@ jobs:
           - "4.0"
         runs-on:
           # - macos-latest
-          - ubuntu-latest
+          # TODO: Use ubuntu-latest again once ADBC 26 is released.
+          # ubuntu-latest is Ubuntu 26.04 but ADBC 25 doesn't provide APT
+          # packages for it. They were added by apache/arrow-adbc#5080,
+          # which will ship in ADBC 26.
+          # https://github.com/apache/arrow-adbc/issues/5079
+          - ubuntu-24.04
           # - windows-latest
     runs-on: ${{ matrix.runs-on }}
     steps:
