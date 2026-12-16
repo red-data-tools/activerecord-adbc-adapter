@@ -86,10 +86,10 @@ jobs:
                          --limit 1 \
                          --repo duckdb/duckdb)
           wget \
-            --output-document libduckdb.zip \
+            --output-document libduckdb.tar.gz \
             --no-verbose \
-            https://github.com/duckdb/duckdb/releases/download/${latest_tag}/libduckdb-linux-amd64.zip
-          unzip libduckdb.zip
+            https://github.com/duckdb/duckdb/releases/download/${latest_tag}/duckdb-shared-libs-linux-amd64.tar.gz
+          tar xf libduckdb.tar.gz libduckdb.so
           sudo mv libduckdb.so /usr/lib/
       - name: "Test: DuckDB"
         env:
