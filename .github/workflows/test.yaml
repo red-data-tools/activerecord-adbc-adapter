@@ -20,6 +20,7 @@ jobs:
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
         runs-on:
           # - macos-latest
           # TODO: Use ubuntu-latest again once ADBC 26 is released.
@@ -40,18 +41,18 @@ jobs:
         # rubygems-requirements-system automatically.
       - name: Install dependencies
         run: |
-          # Ruby 4.0 ships Bundler 4.x, which installs pure-ruby gems before
-          # their native-extension dependencies finish building. red-adbc
-          # (pure-ruby) then runs rubygems-requirements-system's pre_install
-          # hook and requests libadbc-glib-dev before red-arrow has registered
-          # the Apache Arrow APT repository, so "bundle install" fails. Disable
-          # parallel install on 4.0 to restore dependency order; drop this once
-          # the upstream fix ships.
-          # https://github.com/apache/arrow-adbc/pull/4393
+          # TODO: Install in parallel on Ruby 4.x once ADBC 26 is released.
+          # Bundler 4.x may install red-adbc before glib2 installs
+          # libglib2.0-dev, but libadbc-glib-dev in ADBC 25 doesn't depend on
+          # it, so red-adbc fails to install. It was fixed by
+          # apache/arrow-adbc#5212, which will ship in ADBC 26.
+          # https://github.com/apache/arrow-adbc/issues/5211
           jobs=$(nproc)
-          if [ "${{ matrix.ruby-version }}" = "4.0" ]; then
-            jobs=1
-          fi
+          case "${{ matrix.ruby-version }}" in
+            4.*)
+              jobs=1
+              ;;
+          esac
           MAKEFLAGS="-j$(nproc)" bundle install --jobs="${jobs}"
       - name: "Prepare test environment: SQLite3"
         run: |
